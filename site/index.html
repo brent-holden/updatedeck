@@ -226,6 +226,10 @@
       .list { border-right: 0; border-bottom: 1px solid var(--win-line); }
       .checked { display: none; }
     }
+  
+    /* The install command is readable immediately. The demo must never
+       delay or hide the one command visitors came to copy. */
+    .cmd { opacity: 1; animation: none; }
   </style>
 </head>
 <body>
