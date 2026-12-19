@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+import json, os, sys
+from pathlib import Path
+
+def log():
+    path = os.environ.get("UPDATEDECK_ARGV_LOG")
+    if path:
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"exe": "dnf5", "argv": sys.argv[1:]}) + "\n")
+
+log()
+fixtures = Path(os.environ.get("UPDATEDECK_FIXTURES", ".")) / "dnf"
+mode = os.environ.get("FAKE_DNF_MODE", "updates")
+if mode == "updates":
+    sys.stdout.write((fixtures / "updates.json").read_text())
+elif mode == "empty":
+    sys.stdout.write((fixtures / "empty.json").read_text())
+elif mode == "malformed":
+    sys.stdout.write((fixtures / "malformed.json").read_text())
+elif mode == "exit100":
+    sys.stdout.write((fixtures / "updates.json").read_text())
+    sys.exit(100)
+elif mode == "error":
+    sys.stderr.write(os.environ.get("FAKE_DNF_STDERR", "repository metadata is unavailable\n"))
+    sys.exit(int(os.environ.get("FAKE_DNF_EXIT", "1")))
+else:
+    sys.stderr.write(f"unknown fake dnf mode: {mode}\n")
+    sys.exit(2)
+sys.exit(int(os.environ.get("FAKE_DNF_EXIT", "0")))

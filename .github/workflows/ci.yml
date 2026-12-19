@@ -1,0 +1,66 @@
+# Hermetic tests plus RPM and DEB builds on every push and pull request.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: docker.io/library/ubuntu:26.04
+    steps:
+      - name: Install test dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            python3 python3-pytest python3-gi \
+            gir1.2-gtk-4.0 gir1.2-adw-1 \
+            xvfb xauth dbus-daemon \
+            desktop-file-utils appstream systemd libglib2.0-bin \
+            ca-certificates git >/dev/null
+      - uses: actions/checkout@v4
+      - name: Headless tests (private Xvfb + D-Bus, no network/host tools)
+        run: tests/headless.sh
+      - name: Desktop entry, AppStream metadata, and user units
+        run: |
+          desktop-file-validate data/io.github.updatedeck.UpdateDeck.desktop
+          appstreamcli validate --no-net data/io.github.updatedeck.UpdateDeck.metainfo.xml
+          systemd-analyze --user verify data/updatedeck.service data/updatedeck.timer
+
+  deb:
+    runs-on: ubuntu-latest
+    container: docker.io/library/ubuntu:26.04
+    steps:
+      - name: Install build dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            dpkg-dev lintian ca-certificates git >/dev/null
+      - uses: actions/checkout@v4
+      - name: Build the .deb
+        run: packaging/build-deb.sh
+      - name: Lint (errors fail the build)
+        run: "! lintian dist/*.deb | grep '^E:'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: dist/*.deb
+
+  rpm:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:45
+    steps:
+      - name: Install build dependencies
+        run: dnf install -y -q rpm-build desktop-file-utils git
+      - uses: actions/checkout@v4
+      - name: Build the .rpm
+        run: packaging/build-rpm.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm
+          path: dist/*.rpm

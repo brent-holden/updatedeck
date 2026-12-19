@@ -1,0 +1,4 @@
+#!/bin/sh
+# Launcher installed as /usr/bin/updatedeck by the RPM and DEB packages.
+export PYTHONPATH=/usr/share/updatedeck${PYTHONPATH:+:$PYTHONPATH}
+exec /usr/bin/python3 -m updatedeck "$@"

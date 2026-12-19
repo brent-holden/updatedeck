@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<components version="0.8" origin="flathub">
+  <component type="desktop-application">
+    <id>org.gnome.TextEditor</id>
+    <name>GNOME Text Editor (Flathub)</name>
+    <summary>Flathub build</summary>
+    <releases>
+      <release version="46.1" date="2026-10-01"><description><p>Flathub notes.</p></description></release>
+    </releases>
+  </component>
+</components>

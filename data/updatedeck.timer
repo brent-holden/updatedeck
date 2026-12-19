@@ -1,0 +1,11 @@
+[Unit]
+Description=Check for updates with UpdateDeck
+Documentation=https://github.com/bholden/updatedeck
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=15m
+
+[Install]
+WantedBy=timers.target

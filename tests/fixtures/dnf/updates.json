@@ -1,0 +1,22 @@
+{
+  "upgrades": [
+    {
+      "name": "firefox",
+      "arch": "x86_64",
+      "evr": "133.0-1.fc45",
+      "repository": "updates"
+    },
+    {
+      "name": "kernel",
+      "arch": "x86_64",
+      "evr": "6.17.1-300.fc45",
+      "repository": "updates"
+    },
+    {
+      "name": "claude-code",
+      "arch": "x86_64",
+      "evr": "2.0.1-1.fc45",
+      "repository": "updates"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+Checking AppImages...
+{"schema_version": 1, "updates": [{"name": "MyApp", "path": "/home/user/Applications/MyApp.AppImage", "version": "1.0", "available_version": null, "app_id": "com.example.MyApp"}]}
+Done.

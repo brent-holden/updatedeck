@@ -1,0 +1,2 @@
+org.gnome.TextEditor	46.1	x86_64	stable	GNOME Text Editor	Simple text editor
+org.mozilla.firefox	133.0	x86_64	stable	Firefox	Web browser

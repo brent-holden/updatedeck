@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+import json, os, sys
+from pathlib import Path
+
+def log():
+    path = os.environ.get("UPDATEDECK_ARGV_LOG")
+    if path:
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"exe": "rpm", "argv": sys.argv[1:]}) + "\n")
+
+log()
+mode = os.environ.get("FAKE_RPM_MODE", "ok")
+if mode == "ok":
+    fixtures = Path(os.environ.get("UPDATEDECK_FIXTURES", ".")) / "dnf"
+    sys.stdout.write((fixtures / "rpm_qa.txt").read_text())
+    sys.exit(0)
+if mode == "empty":
+    sys.exit(0)
+sys.stderr.write("rpm database unavailable\n")
+sys.exit(1)

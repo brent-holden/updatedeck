@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<components>
+  <component type="desktop-application">
+    <id>org.example.Mismatch</id>
+    <pkgname>mismatch</pkgname>
+    <name>Mismatch</name>
+    <releases>
+      <release version="2.0" date="2026-03-01"><description><p>Notes for two.</p></description></release>
+      <release version="1.5" date="2026-02-01"><description><p>Notes for one five.</p></description></release>
+    </releases>
+  </component>
+  <component type="desktop-application">
+    <id>org.example.ExactNoDescription</id>
+    <pkgname>exact-no-description</pkgname>
+    <name>Exact No Description</name>
+    <releases>
+      <release version="2.0" date="2026-03-01"><description><p>Other version notes.</p></description></release>
+      <release version="1.5" date="2026-02-01"/>
+    </releases>
+  </component>
+</components>

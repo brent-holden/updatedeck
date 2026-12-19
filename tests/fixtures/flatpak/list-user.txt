@@ -1,0 +1,1 @@
+org.gnome.TextEditor	46.0	x86_64	beta	GNOME Text Editor

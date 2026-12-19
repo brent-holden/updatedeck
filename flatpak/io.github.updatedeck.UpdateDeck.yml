@@ -1,0 +1,60 @@
+id: io.github.updatedeck.UpdateDeck
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: updatedeck
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+
+  # UpdateDeck is a read-only cache reader. It needs the host's package
+  # caches and AppStream catalogs, and it runs host tools through
+  # flatpak-spawn --host (see UPDATEDECK_HOST_EXEC below).
+  - --filesystem=host
+  - --talk-name=org.freedesktop.Flatpak
+  - --env=UPDATEDECK_HOST_EXEC=1
+
+  # Host metadata lives under /run/host in the sandbox. The user Flatpak
+  # installation is reached through the real $HOME (--filesystem=host).
+  - --env=UPDATEDECK_APPSTREAM_SYSTEM_DIRS=/run/host/usr/share/swcatalog/xml:/run/host/var/cache/swcatalog/xml
+  - --env=UPDATEDECK_FLATPAK_SYSTEM_DIR=/run/host/var/lib/flatpak
+  - --env=UPDATEDECK_DNF_CACHE_DIRS=/run/host/var/cache/libdnf5
+
+modules:
+  - name: updatedeck
+    buildsystem: simple
+    build-commands:
+      - install -d /app/share/updatedeck
+      - cp -r updatedeck /app/share/updatedeck/
+      - find /app/share/updatedeck -name __pycache__ -prune -exec rm -rf {} +
+      - find /app/share/updatedeck -name '*.pyc' -delete
+      - python3 -m compileall -q /app/share/updatedeck
+      - install -Dm755 flatpak/updatedeck.sh /app/bin/updatedeck
+      - install -Dm644 data/io.github.updatedeck.UpdateDeck.desktop
+          /app/share/applications/io.github.updatedeck.UpdateDeck.desktop
+      - install -Dm644 data/io.github.updatedeck.UpdateDeck.metainfo.xml
+          /app/share/metainfo/io.github.updatedeck.UpdateDeck.metainfo.xml
+      - install -Dm644 data/io.github.updatedeck.UpdateDeck.svg
+          /app/share/icons/hicolor/scalable/apps/io.github.updatedeck.UpdateDeck.svg
+      - install -Dm644 data/updatedeck.service
+          /app/share/updatedeck/systemd/updatedeck.service
+      - install -Dm644 data/updatedeck.timer
+          /app/share/updatedeck/systemd/updatedeck.timer
+      - install -Dm644 LICENSE /app/share/licenses/updatedeck/LICENSE
+      - install -Dm644 README.md /app/share/doc/updatedeck/README.md
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - .git
+          - .github
+          - .pytest_cache
+          - .flatpak-builder
+          - dist
+          - tests
+          - packaging
+          - site
+          - __pycache__

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=UpdateDeck
+Comment=Read-only update inbox for RPM, Flatpak, and AppImage
+Exec=updatedeck
+Icon=io.github.updatedeck.UpdateDeck
+Terminal=false
+Type=Application
+Categories=System;
+Keywords=update;updates;package;rpm;flatpak;appimage;fedora;
+StartupNotify=true
+X-GNOME-UsesNotifications=true

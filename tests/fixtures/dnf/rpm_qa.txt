@@ -1,0 +1,2 @@
+firefox	(none)	132.0	1.fc45	x86_64
+kernel	(none)	6.16.0	200.fc45	x86_64

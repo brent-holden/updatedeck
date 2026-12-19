@@ -1,0 +1,2 @@
+flathub
+debug-origin

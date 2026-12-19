@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.updatedeck.UpdateDeck</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>UpdateDeck</name>
+  <summary>Read-only update inbox for Fedora</summary>
+  <description>
+    <p>
+      UpdateDeck gathers available RPM, Flatpak, and optional AppImage updates
+      into one read-only inbox. It reads local package caches only: it never
+      refreshes repository metadata and never installs, removes, or upgrades
+      anything.
+    </p>
+    <p>
+      Release notes come from local AppStream catalogs when a defensible match
+      exists. Updates can be handed off to GNOME Software for the actual
+      transaction.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.updatedeck.UpdateDeck.desktop</launchable>
+  <provides>
+    <binary>updatedeck</binary>
+  </provides>
+  <url type="homepage">https://github.com/bholden/updatedeck</url>
+  <developer id="io.github.updatedeck">
+    <name>UpdateDeck contributors</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>System</category>
+    <category>Settings</category>
+  </categories>
+  <releases>
+    <release version="0.1.0" date="2026-12-18"/>
+  </releases>
+</component>

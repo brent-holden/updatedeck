@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<components version="0.8" origin="fedora">
+  <component type="desktop">
+    <id>org.mozilla.firefox.desktop</id>
+    <pkgname>firefox</pkgname>
+    <name>Firefox</name>
+    <name xml:lang="de">Firefox DE</name>
+    <summary>Web browser</summary>
+    <summary xml:lang="de">Webbrowser</summary>
+    <description>
+      <p>Fast and private browsing.</p>
+      <ul><li>Feature &amp; security updates</li></ul>
+    </description>
+    <releases>
+      <release version="133.0-1.fc45" timestamp="1765000000">
+        <description><p>Candidate notes with <a href="https://example.com/rel">a link</a>.</p><ul><li>Feature &amp; security updates</li></ul></description>
+        <url type="details">https://example.com/firefox/133</url>
+      </release>
+      <release version="132.0-1.fc45" date="2026-11-01">
+        <description><p>Old notes.</p></description>
+      </release>
+    </releases>
+  </component>
+  <component type="desktop-application">
+    <id>org.gnome.TextEditor</id>
+    <name>GNOME Text Editor</name>
+    <summary>Simple text editor</summary>
+    <description><p>Use &lt;b&gt;bold&lt;/b&gt; &amp; enjoy editing.</p></description>
+    <releases>
+      <release version="46.1" date="2026-10-01">
+        <description><p>Bug fixes &amp; improvements.</p><p>Use &lt;b&gt;bold&lt;/b&gt; &amp; enjoy editing.</p><unknown>raw text</unknown></description>
+      </release>
+      <release version="46.0" timestamp="1759000000"/>
+    </releases>
+  </component>
+  <component type="desktop">
+    <id>org.example.NoNotes</id>
+    <pkgname>no-notes</pkgname>
+    <name>No Notes App</name>
+    <summary>Has releases but no descriptions</summary>
+    <releases>
+      <release version="1.0" timestamp="1700000000"/>
+    </releases>
+  </component>
+  <component type="desktop-application">
+    <id>org.example.Localized</id>
+    <pkgname>localized</pkgname>
+    <name>Localized C</name>
+    <name xml:lang="de">Lokalisiert</name>
+    <summary>C summary</summary>
+    <description><p>C description.</p></description>
+    <description xml:lang="de"><p>Deutsche Beschreibung.</p></description>
+    <releases>
+      <release version="1.0" date="2026-01-01"><description><p>C release.</p></description></release>
+    </releases>
+  </component>
+</components>

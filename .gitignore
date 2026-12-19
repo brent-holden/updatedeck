@@ -1,0 +1,11 @@
+dist/
+.flatpak-builder/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+.venv/
+*.flatpak
+*.rpm
+*.deb

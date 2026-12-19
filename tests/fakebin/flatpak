@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+import json, os, sys
+from pathlib import Path
+
+def log():
+    path = os.environ.get("UPDATEDECK_ARGV_LOG")
+    if path:
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"exe": "flatpak", "argv": sys.argv[1:]}) + "\n")
+
+log()
+args = sys.argv[1:]
+fixtures = Path(os.environ.get("UPDATEDECK_FIXTURES", ".")) / "flatpak"
+installation = "system"
+if args and args[0] in ("--system", "--user"):
+    installation = args[0][2:]
+    args = args[1:]
+if not args:
+    sys.exit(0)
+command = args[0]
+
+if command == "remotes":
+    if os.environ.get("FAKE_FLATPAK_REMOTES_FAIL") == installation:
+        sys.stderr.write(f"{installation} installation is not available\n")
+        sys.exit(1)
+    path = fixtures / f"remotes-{installation}.txt"
+    if path.exists():
+        sys.stdout.write(path.read_text())
+    sys.exit(0)
+
+if command == "list":
+    if os.environ.get("FAKE_FLATPAK_LIST_FAIL") == installation:
+        sys.stderr.write("could not read installed apps\n")
+        sys.exit(1)
+    path = fixtures / f"list-{installation}.txt"
+    if path.exists():
+        sys.stdout.write(path.read_text())
+    sys.exit(0)
+
+if command == "remote-ls":
+    remote = args[-1]
+    failed = os.environ.get("FAKE_FLATPAK_REMOTE_FAIL", "")
+    if remote in [item for item in failed.split(",") if item]:
+        sys.stderr.write(f"error: remote '{remote}' has no cached summary (cached mode)\n")
+        sys.exit(1)
+    path = fixtures / f"remote-ls-{installation}-{remote}.txt"
+    if path.exists():
+        sys.stdout.write(path.read_text())
+    sys.exit(0)
+
+if command == "info":
+    if os.environ.get("FAKE_GEARLEVER_INSTALLED") == "1" and args[-1] == "it.mijorus.gearlever":
+        version = os.environ.get("FAKE_GEARLEVER_VERSION", "3.1.0")
+        sys.stdout.write(f"Gear Lever - AppImage manager\nID: it.mijorus.gearlever\nVersion: {version}\n")
+        sys.exit(0)
+    sys.stderr.write("error: it.mijorus.gearlever not installed\n")
+    sys.exit(1)
+
+if command == "run":
+    mode = os.environ.get("FAKE_GEARLEVER_MODE", "updates")
+    gear = Path(os.environ.get("UPDATEDECK_FIXTURES", ".")) / "gearlever"
+    if mode == "updates":
+        sys.stdout.write((gear / "updates.json").read_text())
+        sys.exit(0)
+    if mode == "empty":
+        sys.stdout.write((gear / "empty.json").read_text())
+        sys.exit(0)
+    if mode == "old-schema":
+        sys.stdout.write((gear / "old-schema.json").read_text())
+        sys.exit(0)
+    if mode == "malformed":
+        sys.stdout.write((gear / "malformed.json").read_text())
+        sys.exit(0)
+    if mode == "fail":
+        sys.stderr.write("Could not connect to the Internet\n")
+        sys.exit(1)
+    sys.exit(2)
+
+sys.stderr.write(f"unsupported fake flatpak invocation: {sys.argv[1:]}\n")
+sys.exit(2)

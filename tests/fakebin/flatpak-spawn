@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""Fake flatpak-spawn: log the exact argv, then run the --host command."""
+import json
+import os
+import sys
+
+
+def log():
+    path = os.environ.get("UPDATEDECK_ARGV_LOG")
+    if path:
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"exe": "flatpak-spawn", "argv": sys.argv[1:]}) + "\n")
+
+
+log()
+args = sys.argv[1:]
+if not args or args[0] != "--host":
+    sys.stderr.write("fake flatpak-spawn only supports --host\n")
+    sys.exit(2)
+if len(args) == 1:
+    sys.exit(0)
+try:
+    os.execvp(args[1], args[1:])
+except OSError as exc:
+    sys.stderr.write(f"fake flatpak-spawn: {exc}\n")
+    sys.exit(127)

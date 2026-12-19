@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<components>
+  <component type="desktop-application"><id>org.dup.App</id><name>First</name></component>
+  <component type="desktop-application"><id>org.dup.App</id><name>Second</name></component>
+</components>

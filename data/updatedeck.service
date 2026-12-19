@@ -1,0 +1,7 @@
+[Unit]
+Description=UpdateDeck read-only update check
+Documentation=https://github.com/bholden/updatedeck
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env updatedeck check --notify

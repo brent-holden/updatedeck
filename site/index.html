@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UpdateDeck: every update, one calm inbox</title>
+  <meta name="description" content="UpdateDeck gathers RPM, Flatpak, and AppImage updates into one read-only GTK inbox for Fedora, with local AppStream release notes and a handoff to GNOME Software.">
+  <style>
+    /* UpdateDeck's icon blue, with Adwaita-like greys for the mocked window. */
+    :root {
+      color-scheme: light dark;
+      --bg: #a9cef4;
+      --ink: #102a44;
+      --dim: #2c4a6b;
+      --line: #82b3e6;
+      --accent: #1b6ec2;
+      --accent-ink: #ffffff;
+
+      --win: #fafafb;
+      --win-head: #ebebed;
+      --win-line: rgba(0, 0, 0, .09);
+      --win-ink: #1e1e20;
+      --win-dim: #6f6f74;
+      --win-fill: rgba(0, 0, 0, .07);
+      --card: #ffffff;
+      --blue: #3584e4;
+      --blue-ink: #ffffff;
+      --badge: #e8f1fb;
+      --badge-ink: #1a5fb4;
+      --green: #2ec27e;
+      --term: #0b2239;
+      --term-ink: #e6f2fd;
+
+      --radius: 12px;
+      --win-shadow: 0 1px 3px rgba(16, 42, 68, .18), 0 18px 44px rgba(16, 42, 68, .28);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #123a5c;
+        --ink: #eef6fd;
+        --dim: #c6def3;
+        --line: #2b5b88;
+        --accent: #99c1f1;
+        --accent-ink: #102a44;
+
+        --win: #242424;
+        --win-head: #2e2e32;
+        --win-line: rgba(255, 255, 255, .08);
+        --win-ink: #ffffff;
+        --win-dim: #a8a8ad;
+        --win-fill: rgba(255, 255, 255, .09);
+        --card: #36363a;
+        --badge: #1f3a56;
+        --badge-ink: #99c1f1;
+
+        --term: #081a2b;
+        --term-ink: #e6f2fd;
+        --win-shadow: 0 1px 3px rgba(0, 0, 0, .35), 0 18px 44px rgba(0, 0, 0, .5);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 3.5rem 1.25rem 4rem;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Cantarell, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 52rem; margin: 0 auto; }
+    .masthead { display: flex; align-items: center; justify-content: center; gap: .85rem; }
+    .masthead > svg { width: 64px; height: 64px; flex: none; }
+    .wordmark { font-size: 1.85rem; font-weight: 700; letter-spacing: -.01em; }
+    h1 {
+      margin: 1.9rem 0 .7rem;
+      font-size: clamp(2rem, 7vw, 2.9rem);
+      line-height: 1.12; letter-spacing: -.022em; font-weight: 700;
+      text-align: center; text-wrap: balance;
+    }
+    .lede {
+      margin: 0 auto 2rem; max-width: 37rem;
+      font-size: 1.15rem; color: var(--dim);
+      text-align: center; text-wrap: pretty;
+    }
+
+    /* ---- the recreated UpdateDeck window ----------------------------- */
+    .app {
+      background: var(--win); color: var(--win-ink);
+      border: 1px solid var(--win-line);
+      border-radius: var(--radius);
+      box-shadow: var(--win-shadow);
+      overflow: hidden;
+      font-size: 14px; line-height: 1.4;
+    }
+    .app-head {
+      display: flex; align-items: center; gap: .6rem;
+      padding: .55rem .7rem;
+      background: var(--win-head);
+      border-bottom: 1px solid var(--win-line);
+    }
+    .app-head .app-icon { width: 22px; height: 22px; flex: none; }
+    .app-title { font-weight: 700; }
+    .app-head .spacer { flex: 1; }
+    .icon-btn {
+      display: grid; place-items: center; width: 28px; height: 28px;
+      border-radius: 7px; color: var(--win-ink);
+    }
+    .icon-btn svg { width: 16px; height: 16px; }
+    .wc { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--win-fill); }
+    .wc svg { width: 10px; height: 10px; }
+
+    .filters {
+      display: flex; align-items: center; gap: .35rem;
+      padding: .6rem .8rem; border-bottom: 1px solid var(--win-line);
+    }
+    .chip {
+      padding: .25rem .75rem; border-radius: 999px;
+      font-weight: 600; color: var(--win-dim);
+    }
+    .chip.on { background: var(--blue); color: var(--blue-ink); }
+    .checked { margin-left: auto; font-size: 12px; color: var(--win-dim); }
+
+    .panes { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 320px; }
+    .list { border-right: 1px solid var(--win-line); }
+    .row {
+      display: flex; align-items: center; gap: .7rem;
+      padding: .7rem .85rem;
+    }
+    .row + .row { border-top: 1px solid var(--win-line); }
+    .row.sel { background: var(--win-fill); }
+    .app-badge {
+      display: grid; place-items: center; flex: none;
+      width: 34px; height: 34px; border-radius: 9px;
+      color: #fff; font-weight: 700; font-size: 15px;
+    }
+    .row .text { flex: 1; min-width: 0; }
+    .row .name { font-weight: 700; }
+    .row .meta { font-size: 12px; color: var(--win-dim); }
+    .source-tag {
+      flex: none; padding: .1rem .45rem; border-radius: 6px;
+      background: var(--badge); color: var(--badge-ink);
+      font-size: 11px; font-weight: 700;
+    }
+    .arrow { color: var(--win-dim); font-size: 12px; white-space: nowrap; }
+
+    .details { padding: 1.1rem 1.2rem; }
+    .details h2 { margin: 0; font-size: 1.3rem; letter-spacing: -.01em; }
+    .details .sub { color: var(--win-dim); margin: .15rem 0 1rem; }
+    .versions {
+      display: flex; align-items: center; gap: .7rem;
+      padding: .7rem .85rem; border-radius: 10px;
+      background: var(--win-fill);
+    }
+    .version { flex: 1; }
+    .version .label { font-size: 11px; color: var(--win-dim); text-transform: uppercase; letter-spacing: .04em; }
+    .version .value { font-weight: 700; font-size: 1.05rem; }
+    .version.candidate .value { color: var(--blue); }
+    .versions svg { width: 18px; height: 18px; color: var(--win-dim); flex: none; }
+    .facts { margin: .9rem 0; display: grid; grid-template-columns: auto 1fr; gap: .25rem .9rem; }
+    .facts dt { color: var(--win-dim); }
+    .facts dd { margin: 0; }
+    .notes-title { font-weight: 700; margin: .8rem 0 .2rem; }
+    .notes { color: var(--win-dim); margin: 0 0 1rem; }
+    .open-btn {
+      display: inline-block; padding: .45rem 1.1rem; border-radius: 8px;
+      background: var(--blue); color: var(--blue-ink); font-weight: 700;
+    }
+
+    /* ---- terminal, install, footer ------------------------------------ */
+    .term {
+      margin-top: 1.5rem; background: var(--term); color: var(--term-ink);
+      border-radius: var(--radius); overflow: hidden;
+      box-shadow: var(--win-shadow);
+    }
+    .term-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .4rem .7rem; font-size: 12px; opacity: .85;
+    }
+    .term-head .wc { background: rgba(255, 255, 255, .1); color: inherit; }
+    .term-body {
+      display: flex; align-items: baseline; gap: .55rem;
+      padding: .85rem 1rem 1.05rem;
+      font: 14px/1.5 ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+      overflow-x: auto;
+    }
+    .prompt { opacity: .65; }
+    .cmd { white-space: nowrap; }
+
+    .cta { text-align: center; margin-top: 1.6rem; }
+    .install {
+      display: inline-block; padding: .75rem 1.7rem; border-radius: 10px;
+      background: var(--accent); color: var(--accent-ink);
+      font-weight: 700; font-size: 1.05rem; text-decoration: none;
+    }
+    .install:hover { filter: brightness(1.08); }
+    .install:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    .note { color: var(--dim); max-width: 38rem; margin: .9rem auto 0; }
+    .note a { color: inherit; }
+    .req { color: var(--dim); font-size: .92rem; max-width: 38rem; margin: 1rem auto 0; }
+
+    footer {
+      display: flex; justify-content: center; gap: 1.2rem; flex-wrap: wrap;
+      margin-top: 2.4rem; color: var(--dim);
+    }
+    footer a { color: inherit; }
+
+    @media (max-width: 640px) {
+      .panes { grid-template-columns: 1fr; }
+      .list { border-right: 0; border-bottom: 1px solid var(--win-line); }
+      .checked { display: none; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="masthead">
+    <svg viewBox="0 0 64 64" role="img" aria-label="UpdateDeck icon">
+      <rect x="4" y="4" width="56" height="56" rx="14" fill="#3584e4"/>
+      <path d="M18 20h28v6H18zm0 10h28v6H18zm0 10h18v6H18z" fill="#ffffff" opacity="0.92"/>
+      <path d="M46 38l6 6-6 6v-4h-8v-4h8z" fill="#ffffff"/>
+    </svg>
+    <span class="wordmark">UpdateDeck</span>
+  </div>
+
+  <h1>Every update. One calm inbox.</h1>
+  <p class="lede">
+    UpdateDeck gathers RPM, Flatpak, and AppImage updates into a read-only
+    GTK inbox for Fedora, with local AppStream release notes. When you are
+    ready, it hands the actual transaction to GNOME Software.
+  </p>
+
+  <div class="app" aria-hidden="true">
+    <div class="app-head">
+      <svg class="app-icon" viewBox="0 0 64 64">
+        <rect x="4" y="4" width="56" height="56" rx="14" fill="#3584e4"/>
+        <path d="M18 20h28v6H18zm0 10h28v6H18zm0 10h18v6H18z" fill="#ffffff" opacity="0.92"/>
+        <path d="M46 38l6 6-6 6v-4h-8v-4h8z" fill="#ffffff"/>
+      </svg>
+      <span class="app-title">UpdateDeck</span>
+      <span class="spacer"></span>
+      <span class="icon-btn">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13.7 8a5.7 5.7 0 1 1-1.67-4.03"/><path d="M13.9 2v3.1h-3.1"/>
+        </svg>
+      </span>
+      <span class="wc"><svg viewBox="0 0 16 16"><path d="M4 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+      <span class="wc"><svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
+      <span class="wc"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+    </div>
+
+    <div class="filters">
+      <span class="chip on">All</span>
+      <span class="chip">RPM</span>
+      <span class="chip">Flatpak</span>
+      <span class="chip">AppImage</span>
+      <span class="checked">Caches read just now</span>
+    </div>
+
+    <div class="panes">
+      <div class="list">
+        <div class="row sel">
+          <span class="app-badge" style="background:#e66100">F</span>
+          <div class="text">
+            <div class="name">Firefox</div>
+            <div class="meta">132.0 &rarr; 133.0</div>
+          </div>
+          <span class="source-tag">RPM</span>
+        </div>
+        <div class="row">
+          <span class="app-badge" style="background:#3584e4">T</span>
+          <div class="text">
+            <div class="name">GNOME Text Editor</div>
+            <div class="meta">46.0 &rarr; 46.1</div>
+          </div>
+          <span class="source-tag">Flatpak</span>
+        </div>
+        <div class="row">
+          <span class="app-badge" style="background:#2ec27e">G</span>
+          <div class="text">
+            <div class="name">Gear Lever</div>
+            <div class="meta">3.0 &rarr; 3.1</div>
+          </div>
+          <span class="source-tag">AppImage</span>
+        </div>
+        <div class="row">
+          <span class="app-badge" style="background:#9141ac">K</span>
+          <div class="text">
+            <div class="name">kernel</div>
+            <div class="meta">6.17.0 &rarr; 6.18.0</div>
+          </div>
+          <span class="source-tag">RPM</span>
+        </div>
+      </div>
+
+      <div class="details">
+        <h2>Firefox</h2>
+        <p class="sub">Mozilla Firefox Web browser &middot; RPM</p>
+        <div class="versions">
+          <div class="version">
+            <div class="label">Installed</div>
+            <div class="value">132.0</div>
+          </div>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5"/>
+          </svg>
+          <div class="version candidate">
+            <div class="label">Available</div>
+            <div class="value">133.0</div>
+          </div>
+        </div>
+        <dl class="facts">
+          <dt>Package</dt><dd>firefox</dd>
+          <dt>Architecture</dt><dd>x86_64</dd>
+          <dt>Repository</dt><dd>updates</dd>
+          <dt>Metadata cache</dt><dd>2 hours ago</dd>
+        </dl>
+        <p class="notes-title">Release notes</p>
+        <p class="notes">New release notes from the local AppStream catalog, matched to this exact update. If no defensible match exists, UpdateDeck says so instead of guessing.</p>
+        <span class="open-btn">Open in Software</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="term">
+    <div class="term-head" aria-hidden="true">
+      <span>Terminal</span>
+      <span class="wc"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+    </div>
+    <div class="term-body">
+      <span class="prompt">$</span><code class="cmd">flatpak install --user https://brent-holden.github.io/updatedeck/updatedeck.flatpakref</code>
+    </div>
+  </div>
+
+  <div class="cta">
+    <a class="install" href="flatpak+https://brent-holden.github.io/updatedeck/updatedeck.flatpakref">Install for GNOME</a>
+    <p class="note">
+      Or run the command above. Both install from
+      <a href="https://brent-holden.github.io/updatedeck/updatedeck.flatpakref">UpdateDeck's Flatpak repository</a>,
+      and updates arrive with <code>flatpak update</code> and through GNOME Software.
+    </p>
+    <p class="note">
+      Button did nothing? <a href="https://brent-holden.github.io/updatedeck/updatedeck.flatpakref">Download the .flatpakref</a> and open it.
+    </p>
+    <p class="req">
+      UpdateDeck is read-only: it never refreshes repository metadata and never
+      installs, removes, or upgrades anything. It reads local caches and hands
+      the transaction to GNOME Software.
+    </p>
+  </div>
+
+  <footer>
+    <a href="https://github.com/brent-holden/updatedeck">Source and documentation</a>
+    <span>MIT</span>
+  </footer>
+</main>
+</body>
+</html>
