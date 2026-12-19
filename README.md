@@ -282,7 +282,7 @@ headless: private D-Bus via dbus-run-session
 headless: HOME=/tmp/updatedeck-headless.KRGAMM/home
 headless: PATH=/home/bholden/Code/updatedeck/tests/fakebin:/tmp/updatedeck-headless.KRGAMM/safe-bin
 headless: DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-4fKFpkyOO8,guid=a59461217d6a37346b712b1b6b25ff5e
-111 passed in 5.35s
+112 passed in 5.35s
 GTK_SMOKE_OK app_id=io.github.updatedeck.UpdateDeck updates=6 banner=True
 ```
 
